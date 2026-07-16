@@ -32,7 +32,7 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 ADMIN_PASSWORD = os.environ.get("BOT_ADMIN_PASSWORD", "admin123")
 
 # Your verified live URL
-WEB_APP_URL = "https://betel1221.github.io/redhelp-login/?v=4"
+WEB_APP_URL = "https://betel1221.github.io/redhelp-login/?v=5"
 
 if not TOKEN:
     logger.critical("Error: TELEGRAM_BOT_TOKEN environment variable not set.")
