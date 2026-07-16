@@ -230,6 +230,9 @@
             document.getElementById('auth-view').classList.remove('active');
             document.getElementById('main-app').style.display = 'block';
             
+            // Explicitly switch to dashboard view to ensure everything is set
+            switchView('dashboard-view');
+            
             // Tell the bot we logged in successfully (optional)
             // tg.sendData(JSON.stringify({ action: "login", status: "success" }));
         }
