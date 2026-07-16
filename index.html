@@ -223,7 +223,10 @@
         // --- Authentication ---
         function verifyAuth() {
             const pass = document.getElementById('password').value;
-            if (!pass) return;
+            if (pass !== 'admin123') {
+                tg.showAlert("Incorrect password! Access denied.");
+                return;
+            }
             
             // Here you could technically send the password to backend, 
             // but for a smooth SPA experience, we transition to the dashboard.
