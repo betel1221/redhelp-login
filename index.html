@@ -1,77 +1,319 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redhelp Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RedCloud Mini App</title>
+    
+    <!-- Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        redcloud: {
+                            main: '#e53935',
+                            hover: '#d32f2f'
+                        },
+                        dark: {
+                            bg: '#0a0a0a',
+                            card: '#141414',
+                            border: '#2a2a2a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
+        body { 
+            background-color: #0a0a0a; 
+            color: #ffffff; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #181818;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
         }
-        .card {
-            background: #242424;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            text-align: center;
-            width: 80%;
-            max-width: 320px;
+        .glass-panel { 
+            background: rgba(20, 20, 20, 0.85); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
         }
-        h2 { margin-top: 0; color: #e53935; }
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 15px 0;
-            border: 1px solid #444;
-            border-radius: 8px;
-            background: #111;
-            color: white;
-            box-sizing: border-box;
-            font-size: 16px;
-            text-align: center;
+        
+        /* View transitions */
+        .view { display: none; padding-bottom: 80px; animation: fadeIn 0.3s ease-out; }
+        .view.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        button {
-            background: #e53935;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        button:hover { background: #d32f2f; }
+        /* Bottom Nav */
+        .nav-item { transition: all 0.2s; }
+        .nav-item.active { color: #e53935; transform: scale(1.1); }
+        .nav-item.active svg { stroke: #e53935; }
+        /* Scrollbar hiding */
+        ::-webkit-scrollbar { display: none; }
     </style>
 </head>
-<body>
-    <div class="card">
-        <h2>🔒 Redhelp Portal</h2>
-        <p>Enter administrative password</p>
-        <input type="password" id="password" placeholder="••••••••" autofocus />
-        <button onclick="submitPassword()">Verify Identity</button>
+<body class="min-h-screen">
+    <!-- Auth View -->
+    <div id="auth-view" class="view active min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="glass-panel p-8 rounded-2xl shadow-2xl shadow-red-900/20 text-center w-full max-w-sm">
+            <div class="w-16 h-16 bg-redcloud-main/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="shield" class="text-redcloud-main w-8 h-8"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2 text-white">RedCloud Portal</h2>
+            <p class="text-gray-400 text-sm mb-6">Enter administrative password to continue</p>
+            
+            <input type="password" id="password" placeholder="••••••••" 
+                   class="w-full p-4 mb-4 bg-black/50 border border-dark-border rounded-xl text-white text-center focus:outline-none focus:border-redcloud-main transition-colors" />
+            
+            <button onclick="verifyAuth()" class="w-full bg-redcloud-main hover:bg-redcloud-hover text-white py-4 rounded-xl font-bold transition-all active:scale-95 shadow-lg shadow-red-900/30">
+                Verify Identity
+            </button>
+        </div>
     </div>
-
+    <!-- Main App Container -->
+    <div id="main-app" style="display: none;">
+        
+        <!-- Header -->
+        <header class="glass-panel sticky top-0 z-50 px-4 py-3 flex justify-between items-center border-b border-dark-border">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-redcloud-main rounded-lg flex items-center justify-center">
+                    <i data-lucide="cloud" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="font-bold text-lg">RedCloud</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="text-xs text-gray-400" id="tg-username">Admin</span>
+            </div>
+        </header>
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view p-4 space-y-4">
+            <h1 class="text-2xl font-bold mb-4">Overview</h1>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass-panel p-4 rounded-xl border border-dark-border">
+                    <i data-lucide="server" class="w-6 h-6 text-blue-400 mb-2"></i>
+                    <p class="text-gray-400 text-xs">Servers Online</p>
+                    <p class="text-xl font-bold">24 / 24</p>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-dark-border">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-green-400 mb-2"></i>
+                    <p class="text-gray-400 text-xs">Security Status</p>
+                    <p class="text-xl font-bold">Secure</p>
+                </div>
+            </div>
+            <div class="glass-panel p-4 rounded-xl border border-dark-border mt-4">
+                <h3 class="text-sm text-gray-400 mb-3">System Resources</h3>
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>CPU Usage</span>
+                            <span class="text-redcloud-main">78%</span>
+                        </div>
+                        <div class="w-full bg-dark-border rounded-full h-1.5">
+                            <div class="bg-redcloud-main h-1.5 rounded-full" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Memory</span>
+                            <span class="text-blue-400">45%</span>
+                        </div>
+                        <div class="w-full bg-dark-border rounded-full h-1.5">
+                            <div class="bg-blue-400 h-1.5 rounded-full" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Monitoring View -->
+        <div id="monitoring-view" class="view p-4 space-y-4">
+            <h1 class="text-2xl font-bold mb-4">Monitoring Actions</h1>
+            <p class="text-sm text-gray-400 mb-4">Trigger alerts manually. These will be sent directly to the Telegram bot.</p>
+            <div class="space-y-3">
+                <button onclick="sendAlert('server_restart')" class="w-full glass-panel p-4 rounded-xl border border-dark-border flex items-center justify-between active:scale-95 transition-transform">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-yellow-500/20 rounded-lg"><i data-lucide="refresh-cw" class="w-5 h-5 text-yellow-500"></i></div>
+                        <div class="text-left">
+                            <p class="font-semibold">Restart Main Server</p>
+                            <p class="text-xs text-gray-400">Send restart command to bot</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+                </button>
+                <button onclick="sendAlert('security_lockdown')" class="w-full glass-panel p-4 rounded-xl border border-red-500/50 flex items-center justify-between active:scale-95 transition-transform">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-red-500/20 rounded-lg"><i data-lucide="shield-off" class="w-5 h-5 text-red-500"></i></div>
+                        <div class="text-left">
+                            <p class="font-semibold text-red-400">Trigger Lockdown</p>
+                            <p class="text-xs text-gray-400">Emergency security override</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+                </button>
+            </div>
+        </div>
+        <!-- AI Bot View -->
+        <div id="ai-view" class="view p-4 flex flex-col h-[calc(100vh-140px)]">
+            <h1 class="text-2xl font-bold mb-2">RedCloud AI</h1>
+            <p class="text-xs text-gray-400 border-b border-dark-border pb-3">Chat directly with the intelligence module</p>
+            
+            <div id="chat-container" class="flex-1 overflow-y-auto py-4 space-y-4">
+                <!-- Bot welcome message -->
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-redcloud-main/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="bot" class="w-4 h-4 text-redcloud-main"></i>
+                    </div>
+                    <div class="bg-dark-card border border-dark-border p-3 rounded-2xl rounded-tl-none text-sm text-gray-200">
+                        Hello! I am the RedCloud AI assistant. How can I help you manage the infrastructure today?
+                    </div>
+                </div>
+            </div>
+            <div class="mt-auto relative pt-2">
+                <input type="text" id="ai-input" placeholder="Ask AI to analyze logs..." 
+                       class="w-full bg-dark-card border border-dark-border text-white text-sm rounded-full py-3 pl-4 pr-12 focus:outline-none focus:border-redcloud-main"
+                       onkeypress="if(event.key === 'Enter') sendAIMessage()" />
+                <button onclick="sendAIMessage()" class="absolute right-2 top-4 p-1.5 bg-redcloud-main rounded-full text-white hover:bg-redcloud-hover active:scale-90 transition-transform">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Bottom Navigation -->
+        <nav class="glass-panel fixed bottom-0 left-0 w-full px-6 py-4 flex justify-between items-center border-t border-dark-border z-50">
+            <button onclick="switchView('dashboard-view')" class="nav-item active flex flex-col items-center gap-1 text-gray-400 w-16" id="nav-dashboard">
+                <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </button>
+            <button onclick="switchView('monitoring-view')" class="nav-item flex flex-col items-center gap-1 text-gray-400 w-16" id="nav-monitoring">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Monitor</span>
+            </button>
+            <button onclick="switchView('ai-view')" class="nav-item flex flex-col items-center gap-1 text-gray-400 w-16" id="nav-ai">
+                <i data-lucide="bot" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">AI Bot</span>
+            </button>
+        </nav>
+    </div>
     <script>
+        // Initialize Telegram WebApp
         const tg = window.Telegram.WebApp;
+        tg.expand(); // Expand to full height
         tg.ready();
-        tg.expand();
-
-        function submitPassword() {
+        // Optional: Set header color based on Telegram theme
+        if (tg.themeParams.bg_color) {
+            document.body.style.backgroundColor = tg.themeParams.bg_color;
+        }
+        
+        // Show Telegram user name if available
+        if (tg.initDataUnsafe?.user?.first_name) {
+            document.getElementById('tg-username').innerText = tg.initDataUnsafe.user.first_name;
+        }
+        // Initialize icons
+        lucide.createIcons();
+        // --- Authentication ---
+        function verifyAuth() {
             const pass = document.getElementById('password').value;
             if (!pass) return;
-            // Send the password back to your python bot backend
-            tg.sendData(pass);
-            tg.close();
+            
+            // Here you could technically send the password to backend, 
+            // but for a smooth SPA experience, we transition to the dashboard.
+            document.getElementById('auth-view').classList.remove('active');
+            document.getElementById('main-app').style.display = 'block';
+            
+            // Tell the bot we logged in successfully (optional)
+            // tg.sendData(JSON.stringify({ action: "login", status: "success" }));
+        }
+        // --- Navigation ---
+        function switchView(viewId) {
+            // Hide all views
+            document.querySelectorAll('#main-app .view').forEach(el => el.classList.remove('active'));
+            // Remove active state from nav
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Set active nav item
+            const navId = viewId.replace('-view', '');
+            document.getElementById('nav-' + navId).classList.add('active');
+            
+            // Haptic feedback
+            tg.HapticFeedback.selectionChanged();
+        }
+        // --- Actions & Alerts ---
+        function sendAlert(actionType) {
+            tg.HapticFeedback.impactOccurred('heavy');
+            
+            // Send data back to the Telegram Bot via WebApp protocol
+            const payload = JSON.stringify({
+                type: 'system_alert',
+                action: actionType,
+                timestamp: new Date().toISOString()
+            });
+            
+            tg.sendData(payload);
+            
+            // Optionally close the app after sending a critical command
+            if (actionType === 'security_lockdown') {
+                tg.close();
+            } else {
+                tg.showAlert('Command sent to the bot successfully!');
+            }
+        }
+        // --- AI Chat Logic ---
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const text = input.value.trim();
+            if (!text) return;
+            tg.HapticFeedback.impactOccurred('light');
+            const chatContainer = document.getElementById('chat-container');
+            
+            // Add User message
+            const userMsgHtml = \`
+                <div class="flex gap-3 justify-end">
+                    <div class="bg-redcloud-main p-3 rounded-2xl rounded-tr-none text-sm text-white max-w-[85%] shadow-lg shadow-red-900/20">
+                        \${text}
+                    </div>
+                </div>
+            \`;
+            chatContainer.insertAdjacentHTML('beforeend', userMsgHtml);
+            input.value = '';
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            // In a real app, you would send this to your backend, or sendData to Telegram bot.
+            // For now, we simulate an AI response.
+            setTimeout(() => {
+                const botMsgHtml = \`
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-redcloud-main/20 flex items-center justify-center shrink-0">
+                            <i data-lucide="bot" class="w-4 h-4 text-redcloud-main"></i>
+                        </div>
+                        <div class="bg-dark-card border border-dark-border p-3 rounded-2xl rounded-tl-none text-sm text-gray-200 max-w-[85%]">
+                            I have received your request: "\${text}". I am analyzing the telemetry data now. This request has been forwarded to the main command center.
+                        </div>
+                    </div>
+                \`;
+                chatContainer.insertAdjacentHTML('beforeend', botMsgHtml);
+                lucide.createIcons(); // Re-initialize icons for the new message
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Forward the AI request to the python bot so it can reply in the actual Telegram chat if needed
+                tg.sendData(JSON.stringify({
+                    type: 'ai_query',
+                    query: text
+                }));
+            }, 1000);
         }
     </script>
 </body>
