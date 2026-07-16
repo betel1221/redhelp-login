@@ -285,13 +285,13 @@
             const chatContainer = document.getElementById('chat-container');
             
             // Add User message
-            const userMsgHtml = \`
+            const userMsgHtml = `
                 <div class="flex gap-3 justify-end">
                     <div class="bg-redcloud-main p-3 rounded-2xl rounded-tr-none text-sm text-white max-w-[85%] shadow-lg shadow-red-900/20">
-                        \${text}
+                        ${text}
                     </div>
                 </div>
-            \`;
+            `;
             chatContainer.insertAdjacentHTML('beforeend', userMsgHtml);
             input.value = '';
             
@@ -300,16 +300,16 @@
             // In a real app, you would send this to your backend, or sendData to Telegram bot.
             // For now, we simulate an AI response.
             setTimeout(() => {
-                const botMsgHtml = \`
+                const botMsgHtml = `
                     <div class="flex gap-3">
                         <div class="w-8 h-8 rounded-full bg-redcloud-main/20 flex items-center justify-center shrink-0">
                             <i data-lucide="bot" class="w-4 h-4 text-redcloud-main"></i>
                         </div>
                         <div class="bg-dark-card border border-dark-border p-3 rounded-2xl rounded-tl-none text-sm text-gray-200 max-w-[85%]">
-                            I have received your request: "\${text}". I am analyzing the telemetry data now. This request has been forwarded to the main command center.
+                            I have received your request: "${text}". I am analyzing the telemetry data now. This request has been forwarded to the main command center.
                         </div>
                     </div>
-                \`;
+                `;
                 chatContainer.insertAdjacentHTML('beforeend', botMsgHtml);
                 lucide.createIcons(); // Re-initialize icons for the new message
                 chatContainer.scrollTop = chatContainer.scrollHeight;
