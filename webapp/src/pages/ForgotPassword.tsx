@@ -11,7 +11,7 @@ export default function ForgotPassword() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   
-  const { addPasswordRequest, passwordRequests } = useAuth();
+  const { addPasswordRequest } = useAuth();
   const navigate = useNavigate();
 
   // Polling for approval status
