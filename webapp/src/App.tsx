@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import Login from './pages/Login';
@@ -17,11 +17,13 @@ import AuditLog from './pages/Dashboard/AuditLog';
 
 import Landing from './pages/Landing';
 
+const basename = import.meta.env.MODE === 'production' ? '/redhelp-login' : '/';
+
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <HashRouter>
+        <BrowserRouter basename={basename}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
@@ -38,7 +40,7 @@ function App() {
               <Route path="audit" element={<AuditLog />} />
             </Route>
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
   );
