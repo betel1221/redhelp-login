@@ -1,7 +1,11 @@
 import os
 import sys
 import logging
+from dotenv import load_dotenv
 from functools import wraps
+
+# Load environment variables from .env
+load_dotenv()
 from telegram import (
     Update, 
     InlineKeyboardButton, 
